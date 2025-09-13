@@ -1,2 +1,20 @@
-logs
-pycache
+# Python cache
+__pycache__/
+*.pyc
+
+# Logs
+logs/
+*.log
+logs_*.txt
+
+# Keys - DO NOT COMMIT PRIVATE KEYS
+orchestrator/keys/private_key.pem
+pub.pem
+
+# Env files
+.env
+.venv/
+
+# Backups
+*.bkp
+*.tried
