@@ -1,0 +1,17 @@
+[
+  {
+    "carrier": "AI", "flight_no": "AI-601", "price": 7999, "currency": "INR",
+    "from": "BOM", "to": "DEL", "depart_date": "2025-09-20",
+    "depart_time": "2025-09-20T08:15:00+05:30", "arrive_time": "2025-09-20T10:25:00+05:30"
+  },
+  {
+    "carrier": "UK", "flight_no": "UK-970", "price": 8699, "currency": "INR",
+    "from": "BOM", "to": "DEL", "depart_date": "2025-09-20",
+    "depart_time": "2025-09-20T09:30:00+05:30", "arrive_time": "2025-09-20T11:40:00+05:30"
+  },
+  {
+    "carrier": "6E", "flight_no": "6E-211", "price": 6999, "currency": "INR",
+    "from": "BOM", "to": "DEL", "depart_date": "2025-09-20",
+    "depart_time": "2025-09-20T06:05:00+05:30", "arrive_time": "2025-09-20T08:15:00+05:30"
+  }
+]

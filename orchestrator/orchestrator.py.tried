@@ -1,0 +1,60 @@
+import time
+import json
+import httpx
+import jwt
+from pathlib import Path
+import os
+
+ORCH_BASE = os.getenv("ORCH_BASE", "http://127.0.0.1:7012")
+AIRLINE_BASE = os.getenv("AIRLINE_BASE", "http://127.0.0.1:7011")
+ISS = os.getenv("ORCH_ISS", "orchestrator.local")
+AUD = os.getenv("AIRLINE_AUD", "airline.local")
+
+# -------- Option B: fixed KID that matches your JWKS --------
+# If you regenerated JWKS with kid="key-1", this default works.
+# You can also override via env:  KID=<your_kid> python orchestrator/orchestrator.py
+KID = os.getenv("KID", "key")
+
+PRIV_KEY = (Path(__file__).parent / "keys" / "private_key.pem").read_text()
+
+async def get_agent_card():
+    async with httpx.AsyncClient(timeout=5.0) as client:
+        r = await client.get(f"{AIRLINE_BASE}/.well-known/agent.json")
+        r.raise_for_status()
+        return r.json()
+
+def sign_jwt(audience: str):
+    now = int(time.time())
+    token = jwt.encode(
+        {"iss": ISS, "aud": audience, "iat": now, "exp": now + 300},
+        PRIV_KEY,
+        algorithm="RS256",
+        headers={"kid": KID}
+    )
+    return token
+
+async def a2a_post(task: str, payload: dict):
+    card = await get_agent_card()
+    endpoint = card["a2a"]["endpoint"]
+    token = sign_jwt(card["a2a"]["auth"]["audience"])
+
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        r = await client.post(
+            endpoint,
+            json={"task": task, "input": payload},
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+        )
+        if r.status_code != 200:
+            raise SystemExit(f"A2A error {r.status_code}: {r.text}")
+        return r.json()
+
+if __name__ == "__main__":
+    import asyncio
+    async def main():
+        resp = await a2a_post(
+            "search_flights",
+            {"from": "BOM", "to": "DEL", "depart_date": "2025-09-20", "passengers": 1}
+        )
+        print(json.dumps(resp, indent=2))
+    asyncio.run(main())
+
